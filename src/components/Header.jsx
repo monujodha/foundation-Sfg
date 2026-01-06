@@ -1,8 +1,25 @@
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const Header = () => {
+    const [isSticky, setIsSticky] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            if (window.scrollY > 50) {
+                setIsSticky(true);
+            } else {
+                setIsSticky(false);
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+        };
+    }, []);
+
     return (
         <header className="ot-header header-layout1">
             <div className="header-top">
@@ -36,7 +53,7 @@ const Header = () => {
                     </div>
                 </div>
             </div>
-            <div className="sticky-wrapper">
+            <div className={`sticky-wrapper ${isSticky ? 'sticky' : ''}`}>
                 <div className="menu-area">
                     <div className="container">
                         <div className="row align-items-center justify-content-between">

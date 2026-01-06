@@ -13,7 +13,7 @@ const Footer = () => {
                                 <div className="ot-widget-about">
                                     <div className="about-logo"><Link to="/"><img src="/assets/img/logo-footer.html"
                                         alt="Sri Gopesh Foundation" /></Link></div>
-                                    <p className="about-text">Sri Gopesh Foundation is committed to society, sustainability, and future generations—through systems that endure.</p>
+                                    <p className="about-text">Sri Gopesh Foundation is a district-scale, self-sustaining ecosystem integrating food purity, animal welfare, renewable energy, education, and cultural knowledge into a single, scalable model.</p>
                                     <div className="ot-social"><a href="#"><i
                                         className="fab fa-facebook-f"></i></a> <a href="#"><i
                                             className="fab fa-twitter"></i></a> <a href="#"><i
