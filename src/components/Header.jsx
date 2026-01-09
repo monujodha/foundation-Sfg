@@ -1,95 +1,136 @@
-
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import '@fortawesome/fontawesome-free/css/all.min.css';
+import logo from '../images/logo.png';
 
 const Header = () => {
     const [isSticky, setIsSticky] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const location = useLocation();
 
     useEffect(() => {
         const handleScroll = () => {
-            if (window.scrollY > 50) {
-                setIsSticky(true);
-            } else {
-                setIsSticky(false);
-            }
+            setIsSticky(window.scrollY > 50);
         };
-
         window.addEventListener('scroll', handleScroll);
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        };
+        return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    const navLinks = [
+        { name: 'Home', path: '/' },
+        { name: 'Cow Welfare', path: '/cow-welfare' },
+        { name: 'Digital Culture', path: '/digital-culture' },
+        { name: 'About Us', path: '/about' },
+    ];
+
+    const isActive = (path) => location.pathname === path;
+
     return (
-        <header className="ot-header header-layout1">
-            <div className="header-top">
-                <div className="container">
-                    <div className="row justify-content-center justify-content-lg-between align-items-center gy-2">
-                        <div className="col-auto d-none d-lg-block">
-                            <div className="header-links">
-                                <ul>
-                                    <li className="d-none d-xl-inline-block"><i className="fal fa-location-dot"></i><a
-                                        href="https://www.google.com/maps">Ranch view Richardson, California 62639</a>
-                                    </li>
-                                    <li><i className="fal fa-envelope"></i><a
-                                        href="mailto:support@seedo.com">support@seedo.com</a></li>
-                                </ul>
-                            </div>
+        <header className="fixed top-0 left-0 w-full z-[1000] bg-white shadow-sm transition-all duration-300">
+            {/* Top Bar */}
+
+
+            {/* Main Navbar */}
+            <div className={`transition-all duration-300 ${isSticky ? 'py-2 bg-white/95 backdrop-blur-sm' : 'py-4'}`}>
+                <div className="container mx-auto px-4">
+                    <div className="flex items-center justify-between">
+                        {/* Logo */}
+                        <div className="flex-shrink-0">
+                            <Link to="/" className="flex items-center space-x-3 group">
+                                <img
+                                    src={logo}
+                                    alt="Sri Gopesh Foundation"
+                                    className="w-16 h-16 object-contain transition-transform duration-300 group-hover:scale-105"
+                                />
+                                <div className="flex flex-col">
+                                    <span className="text-2xl font-black text-foundation-green leading-none tracking-tight">SRI GOPESH</span>
+                                    <span className="text-lg font-bold text-foundation-gold leading-none tracking-wide">FOUNDATION</span>
+                                </div>
+                            </Link>
                         </div>
-                        <div className="col-auto">
-                            <div className="header-links">
-                                <ul>
-                                    <li>
-                                        <div className="social-links"><span className="social-title">Follow Us On :</span> <a
-                                            href="https://www.facebook.com/"><i className="fab fa-facebook-f"></i></a> <a
-                                                href="https://www.twitter.com/"><i className="fab fa-twitter"></i></a> <a
-                                                    href="https://www.linkedin.com/"><i className="fab fa-linkedin-in"></i></a> <a
-                                                        href="https://www.instagram.com/"><i className="fab fa-instagram"></i></a> <a
-                                                            href="https://www.youtube.com/"><i className="fab fa-youtube"></i></a></div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+
+                        {/* Navigation Links */}
+                        <nav className="hidden lg:flex items-center space-x-8">
+                            {navLinks.map((link, idx) => (
+                                !link.dropdown ? (
+                                    <Link
+                                        key={idx}
+                                        to={link.path}
+                                        className={`font-semibold transition-colors ${isActive(link.path) ? 'text-foundation-green' : 'text-gray-900 hover:text-foundation-green'}`}
+                                    >
+                                        {link.name}
+                                    </Link>
+                                ) : (
+                                    <div key={idx} className="relative group h-full flex items-center">
+                                        <button className={`flex items-center font-bold transition-colors py-8 ${link.dropdown.some(item => isActive(item.path)) ? 'text-foundation-green' : 'text-gray-900 hover:text-foundation-green'}`}>
+                                            {link.name}
+                                            <i className="fa-solid fa-chevron-down ml-2 text-[10px] transition-transform duration-300 group-hover:rotate-180"></i>
+                                        </button>
+
+                                        {/* Dropdown Menu */}
+                                        <div className="absolute top-full left-0 w-64 hidden group-hover:block z-[1100]">
+                                            <div className="pt-2"> {/* Gap buffer to prevent hover loss */}
+                                                <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden ring-1 ring-black/5 translate-y-0 opacity-100 transition-all duration-300">
+                                                    {link.dropdown.map((item, i) => (
+                                                        <Link
+                                                            key={i}
+                                                            to={item.path}
+                                                            className={`block px-6 py-4 text-sm font-bold transition-all duration-200 border-l-4 ${isActive(item.path) ? 'bg-foundation-green/5 text-foundation-green border-foundation-green' : 'text-gray-900 border-transparent hover:bg-gray-50 hover:text-foundation-green hover:border-foundation-green'}`}
+                                                        >
+                                                            {item.name}
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            ))}
+                        </nav>
+
+                        {/* Mobile Toggle */}
+                        <button
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                            className="lg:hidden p-2 text-gray-800 hover:text-foundation-green transition-colors"
+                        >
+                            <i className={`fa-solid ${isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'} text-2xl`}></i>
+                        </button>
                     </div>
                 </div>
             </div>
-            <div className={`sticky-wrapper ${isSticky ? 'sticky' : ''}`}>
-                <div className="menu-area">
-                    <div className="container">
-                        <div className="row align-items-center justify-content-between">
-                            <div className="col-auto">
-                                <div className="header-logo"><Link to="/"><img src="/assets/img/logo.svg"
-                                    alt="Seedo" /></Link></div>
-                            </div>
-                            <div className="col-auto">
-                                <nav className="main-menu d-none d-lg-inline-block">
-                                    <ul>
-                                        <li><Link to="/">Home</Link></li>
-                                        <li><Link to="/about">About Us</Link></li>
-                                        <li className="menu-item-has-children"><a href="#">Our Focus</a>
-                                            <ul className="sub-menu">
-                                                <li><Link to="/milk">Pure & Fresh Milk</Link></li>
-                                                <li><Link to="/cow-welfare">Cow Welfare</Link></li>
-                                                <li><Link to="/biogas">Biogas & Energy</Link></li>
-                                                <li><Link to="/sanskrit">Sanskrit Education</Link></li>
-                                                <li><Link to="/digital-culture">Digital Culture</Link></li>
-                                            </ul>
-                                        </li>
-                                        <li><Link to="/impact">Impact</Link></li>
-                                        <li><Link to="/partnerships">Partnerships</Link></li>
-                                    </ul>
-                                </nav><button type="button" className="ot-menu-toggle d-block d-lg-none"><i
-                                    className="far fa-bars"></i></button>
-                            </div>
-                            <div className="col-auto d-none d-xl-block">
-                                <div className="header-button"><button type="button" className="simple-icon searchBoxToggler"><i
-                                    className="far fa-search"></i></button> <button type="button"
-                                        className="simple-icon sideMenuCart"><span className="badge">5</span> <i
-                                            className="fa-regular fa-cart-shopping"></i></button> <Link to="/contact"
-                                                className="ot-btn style4">Get quote<i className="fas fa-chevrons-right ms-2"></i></Link></div>
-                            </div>
+
+            {/* Mobile Menu Content */}
+            <div className={`lg:hidden fixed inset-0 bg-white z-[999] transition-all duration-300 ${isMobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}>
+                <div className="flex flex-col pt-24 px-6 space-y-6">
+                    {navLinks.map((link, idx) => (
+                        <div key={idx}>
+                            {!link.dropdown ? (
+                                <Link
+                                    to={link.path}
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className={`text-xl font-bold ${isActive(link.path) ? 'text-foundation-green' : 'text-gray-800'}`}
+                                >
+                                    {link.name}
+                                </Link>
+                            ) : (
+                                <div className="space-y-4">
+                                    <span className="text-gray-400 font-bold uppercase tracking-wider text-sm">{link.name}</span>
+                                    <div className="flex flex-col space-y-3 pl-4">
+                                        {link.dropdown.map((item, i) => (
+                                            <Link
+                                                key={i}
+                                                to={item.path}
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                                className={`text-lg font-semibold ${isActive(item.path) ? 'text-foundation-green' : 'text-gray-600'}`}
+                                            >
+                                                {item.name}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    </div>
+                    ))}
                 </div>
             </div>
         </header>
